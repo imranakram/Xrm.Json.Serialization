@@ -8,6 +8,9 @@ on:
 jobs:
   publish:
     runs-on: windows-latest
+    permissions:
+      contents: write   # checkout and creating the GitHub Release
+      id-token: write   # OIDC token for nuget.org Trusted Publishing
 
     steps:
     - name: Checkout code
@@ -86,8 +89,22 @@ jobs:
     - name: Pack NuGet package
       run: nuget pack Xrm.Json.Serialization.nuspec -Properties Configuration=Release
 
+    # Trusted Publishing: exchanges the GitHub OIDC token for a nuget.org API key
+    # valid for 1 hour, so no long-lived key is stored. Requires the nuget.org
+    # Trusted Publishing policy for imranakram/Xrm.Json.Serialization, publish-nuget.yml.
+    - name: NuGet login (OIDC)
+      uses: NuGet/login@v1
+      id: nuget_login
+      with:
+        user: imranakram
+
     - name: Push to NuGet
-      run: nuget push *.nupkg -Source https://api.nuget.org/v3/index.json -ApiKey ${{ secrets.NUGET_API_KEY }} -SkipDuplicate
+      shell: pwsh
+      run: |
+        foreach ($pkg in Get-ChildItem *.nupkg) {
+          dotnet nuget push $pkg.FullName --api-key "${{ steps.nuget_login.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        }
 
     - name: Upload NuGet package as artifact
       uses: actions/upload-artifact@v4

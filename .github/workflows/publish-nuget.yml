@@ -22,6 +22,27 @@ jobs:
         echo "VERSION=$version" >> $env:GITHUB_OUTPUT
         echo "Version: $version"
 
+    - name: Stamp assembly file and informational version
+      shell: pwsh
+      run: |
+        $version = "${{ steps.get_version.outputs.VERSION }}"
+        if ($version -notmatch '^\d+\.\d+\.\d+(\.\d+)?$') {
+          throw "Tag version '$version' is not a numeric 3- or 4-part version"
+        }
+        $path = "Xrm.Json.Serialization/Properties/AssemblyInfo.cs"
+        $content = Get-Content $path -Raw
+        $patterns = @{
+          'AssemblyFileVersion\("[^"]*"\)'          = "AssemblyFileVersion(`"$version`")"
+          'AssemblyInformationalVersion\("[^"]*"\)' = "AssemblyInformationalVersion(`"$version`")"
+        }
+        foreach ($p in $patterns.Keys) {
+          if ($content -notmatch $p) { throw "Pattern $p not found in $path" }
+          $content = $content -replace $p, $patterns[$p]
+        }
+        # AssemblyVersion is intentionally left unchanged to avoid binding redirect churn.
+        [IO.File]::WriteAllText($path, $content, [Text.UTF8Encoding]::new($true))
+        Select-String -Path $path -Pattern 'Assembly(File|Informational)?Version\('
+
     - name: Setup NuGet
       uses: nuget/setup-nuget@v2
       with:

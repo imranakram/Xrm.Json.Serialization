@@ -38,4 +38,8 @@ using System.Runtime.InteropServices;
 // by using the '*' as shown below:
 // [assembly: AssemblyVersion("1.0.*")]
 [assembly: AssemblyVersion("2.0.0.0")]
+// AssemblyVersion stays fixed so consumers never need new binding redirects.
+// AssemblyFileVersion and AssemblyInformationalVersion are stamped from the release
+// tag by .github/workflows/publish-nuget.yml; the values here are local-build defaults.
 [assembly: AssemblyFileVersion("2.0.0.0")]
+[assembly: AssemblyInformationalVersion("2.0.0.0")]

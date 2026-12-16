@@ -2,7 +2,7 @@
 <package xmlns="http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd">
   <metadata>
 	<id>Xrm.Json.Serialization</id>
-	<version>1.2026.9.0</version>
+	<version>1.2026.12.0</version>
 	<title>Xrm.Json.Serialization</title>
 	<authors>Alexey Shytikov and Imran Akram</authors>
 	<owners>Imran Akram</owners>
@@ -15,14 +15,15 @@
 	<readme>README.md</readme>
 	<tags>dynamics365 crm dataverse dynamics xrm json serialization entity entityreference optionset aliasedvalue fetchxml plugin</tags>
 	<releaseNotes>
-Version 1.2026.9.0 (September 2026):
-- FIX: ~240x faster bulk serialization. The converters no longer allocate a new
-  XrmContractResolver per call, which was discarding Newtonsoft's per-instance
-  contract cache and re-resolving every type by reflection on every entity.
-  100 000 entities: 82.31 s -> 0.34 s, byte-identical output.
-- TESTS: 9 new tests pinning resolver sharing and bulk throughput.
-- DOCS: New Performance section on settings reuse and the DefaultSettings factory pitfall.
-- No change to the JSON format, the public API or the target framework - drop-in upgrade.
+Version 1.2026.12.0 (December 2026):
+- SECURITY: Build dependencies System.Text.Json and related packages bumped to 10.0.16
+  (CVE-2026-136570, CVE-2026-128145). The published DLL does not reference
+  System.Text.Json, so consumers of earlier versions were not exposed.
+- CHANGE: The DLL's file and product versions now match the package version
+  (previously always 2.0.0.0). AssemblyVersion stays 2.0.0.0 - no binding redirect changes.
+- No change to the JSON format, the public API, the target framework or the
+  package dependencies - drop-in upgrade.
+- Full history: https://github.com/imranakram/Xrm.Json.Serialization/blob/master/CHANGELOG.md
 	</releaseNotes>
 	<dependencies>
 	  <group targetFramework="net462">

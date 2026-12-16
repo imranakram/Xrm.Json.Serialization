@@ -5,6 +5,27 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project uses **Calendar Versioning (CalVer)**: `1.YYYY.MM.patch`
 
+## [1.2026.12.0] - 2026-12-16
+
+### Security
+- Bumped `System.Text.Json` from 10.0.3 to 10.0.16 in the library and test projects to resolve
+  CVE-2026-136570 and CVE-2026-128145 (.NET denial of service, high severity). Also bumped
+  `Microsoft.Bcl.AsyncInterfaces`, `System.IO.Pipelines` and `System.Text.Encodings.Web` to 10.0.16,
+  as `System.Text.Json` 10.0.16 requires.
+- **Consumers were not exposed:** the published `Xrm.Json.Serialization.dll` does not reference
+  `System.Text.Json`, and the package does not declare it as a dependency. The fix clears the
+  alerts on this repository's build.
+
+### Changed
+- The release workflow now stamps `AssemblyFileVersion` and `AssemblyInformationalVersion` from the
+  release tag, so the DLL's file and product versions match the NuGet package version. Earlier
+  releases always reported 2.0.0.0. `AssemblyVersion` stays at 2.0.0.0, so no binding redirect
+  changes are needed.
+
+### Compatibility
+No change to the JSON format, the public API, the target framework or the package dependencies.
+This is a drop-in upgrade.
+
 ## [1.2026.9.0] - 2026-09-07
 
 ### Fixed
